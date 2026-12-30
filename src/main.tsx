@@ -21,13 +21,13 @@ async function loadText(): Promise<string> {
   return filings
 }
 
-// waits for the main fonts, so the lines don't wrap again when each one arrives. after a second
-// the page is drawn anyway. the letter and the rupee sign are in different font files
+// waits for the main fonts, so the lines don't wrap again when each one arrives. after two
+// seconds the page is drawn anyway. A and ₹ are in different font files, so it asks for both
 const MAIN_FONTS = ['400 1em "Source Serif 4"', '600 1em "Source Serif 4"', '400 1em Inter', '500 1em Inter', '600 1em Inter']
 
 function mainFonts(): Promise<unknown> {
   const loading = Promise.allSettled(MAIN_FONTS.map((font) => document.fonts.load(font, 'A₹')))
-  const longEnough = new Promise((resolve) => setTimeout(resolve, 1000))
+  const longEnough = new Promise((resolve) => setTimeout(resolve, 2000))
   return Promise.race([loading, longEnough])
 }
 
