@@ -1,7 +1,7 @@
 # How I steered the AI
 
 An AI (Claude Code) wrote nearly all of the code, the tests and the first draft of these docs. My part
-was the prompts, the rules and the decisions. There were ten prompts, and they are in
+was the prompts, the rules and the decisions. There were eleven prompts, and they are in
 [docs/PROMPTS.md](docs/PROMPTS.md) word for word. What the AI said back, where it matters, is in
 [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
@@ -48,6 +48,10 @@ After the fixes, a second new reviewer gave it **73**. It found five more: a pro
 the revenue passed without a note, "First Bank" and "FIRST BANK" were counted as two lenders, a change
 too small to see was called a rise, the flagged filing looked normal in the register, and searching for
 two words often found nothing. Those are fixed the same way.
+
+Prompt 11 was about publishing. I also changed two things on the page: the last point of the summary
+repeated the missing year, so it now covers the shares, directors and charge, and the timeline's key
+moments now include the FY2019-20 loss and the FY2020-21 gap.
 
 ## The rules I kept repeating
 

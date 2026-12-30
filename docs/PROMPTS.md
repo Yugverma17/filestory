@@ -1,7 +1,7 @@
 # My prompts, word for word
 
-The ten prompts behind this project, in order and unedited. [AI_STEERING.md](../AI_STEERING.md) says what
-the AI got wrong after each one.
+The eleven prompts behind this project, in order. The only edit is two folder paths taken out of the last
+one. [AI_STEERING.md](../AI_STEERING.md) says what the AI got wrong along the way.
 
 ## 1. Understand the data
 
@@ -543,4 +543,48 @@ Rules:
 * All tests must still pass (208 unit, 277 browser), and the filings.json checksum must be unchanged.
 
 When done, re-score the project honestly, and show the before and after scores and what changed.
+````
+
+## 11. Get it ready to publish
+
+````text
+Prepare FileStory for public deployment and submission to FileSure.
+
+First inspect the whole project, then:
+
+1. PRE-DEPLOY CHECKS
+* Dependencies: remove unused ones, and keep dev-only tools (Playwright, fast-check, axe) in devDependencies.
+* No hard-coded localhost or dev URLs, and no console errors or warnings in the production build.
+* No missing assets or broken navigation. Check every section link, #data-notes, the drawer links and the bottom nav.
+* Set the correct Vite base path for GitHub Pages (/filestory/), and check that all links and assets work under it.
+* The ?fixture= loader and the fixture data must not be in the production build.
+* Ship the original filings.json unchanged as a downloadable file (e.g. /data/filings.json), with the same SHA-256 as the original.
+* Security and privacy: scan every file AND the full Git history for API keys, tokens, emails, phone numbers, Windows usernames and local paths [my own paths removed]. List what you find, then wait for me before removing or rewriting anything.
+
+2. TWO LAST CONTENT FIXES (generated from data, not hard-coded)
+* Replace Layer 1 point 5 with a sentence on the non-accounts filings: the share allotment, the director change and the charge with unclear status.
+* Add the FY2019-20 loss and the FY2020-21 gap to the timeline's key moments.
+Add a test for each.
+
+3. README (update the existing one, don't start over)
+* A 30-second overview at the top, with the live link and 2–3 screenshots (compressed, in docs/screenshots).
+* A clear notice that the company and all financial data are fictional.
+* Sections: installation, architecture, data processing, anomaly methodology, testing, deployment, known limitations.
+* Links to AI_STEERING.md, docs/PROMPTS.md and docs/EVIDENCE.md.
+* Every claim must match the actual code and test results.
+
+4. DEPLOY
+* GitHub Pages using GitHub Actions. Explain briefly if Vercel or Netlify would be clearly better.
+* Stop before any step that needs my login or creates a public repo. Give me the exact commands, and wait.
+
+5. AFTER I DEPLOY, VERIFY THE LIVE SITE
+* Open the public URL and check it at 390px and 1440px.
+* Run the browser smoke tests against the live URL: no console errors, all assets load, every section and drawer works, and the downloadable filings.json matches the checksum.
+* Run a quick Lighthouse check (performance and accessibility) and fix anything serious.
+* Don't say deployment is done until the live URL has actually been opened and checked.
+
+6. FINAL
+* Run all unit and browser tests, plus the production build, and paste the real results.
+* Have a fresh subagent re-score the live site against the FileSure criteria (AI steering 35, architecture 20, functionality 20, presentation 15, design 10), with no inflated scores.
+* Give me a final submission checklist: the live link, repo link, what to send, and anything left for me to do.
 ````
