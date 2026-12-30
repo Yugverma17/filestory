@@ -23,14 +23,17 @@ export function buildCharges(filings: Filing[], trace: Trace): Charge[] {
       isText(f.raw.lender) &&
       isNumber(f.raw.amount_inr),
   )
-  const groups = Map.groupBy(chargeFilings, (f) => `${f.raw.lender}|${f.raw.amount_inr}`)
+  // capitals and spacing don't make a different lender, but a different word might
+  const lenderOf = (f: Filing) => String(f.raw.lender).trim().replace(/\s+/g, ' ').toLowerCase()
+  const groups = Map.groupBy(chargeFilings, (f) => `${lenderOf(f)}|${f.raw.amount_inr}`)
+  const hasUnmatched = [...groups.values()].some((g) => g.every((f) => f.kind === 'charge-satisfied'))
 
   const charges: Charge[] = []
   for (const group of groups.values()) {
     const registered = group.filter((f) => f.kind === 'charge-registered')
     const satisfied = group.filter((f) => f.kind === 'charge-satisfied')
     if (satisfied.length === 0) {
-      charges.push(...registered.map((f) => makeCharge([f], f, null)))
+      charges.push(...registered.map((f) => makeCharge([f], f, null, hasUnmatched)))
     } else {
       charges.push(makeCharge(group, registered[0] ?? null, satisfied[0]))
     }
@@ -51,8 +54,16 @@ export function buildCharges(filings: Filing[], trace: Trace): Charge[] {
   return charges
 }
 
-function makeCharge(group: Filing[], registered: Filing | null, satisfied: Filing | null): Charge {
-  const { status, reason } = chargeStatus(group.length, registered, satisfied)
+function makeCharge(
+  group: Filing[],
+  registered: Filing | null,
+  satisfied: Filing | null,
+  hasUnmatched = false,
+): Charge {
+  const { status, reason } =
+    !satisfied && hasUnmatched
+      ? { status: 'unclear' as const, reason: CHARGE_REASON.possibleMatch }
+      : chargeStatus(group.length, registered, satisfied)
   return {
     recordKeys: group.map((f) => f.recordKey),
     lender: String(group[0].raw.lender),

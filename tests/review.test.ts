@@ -72,3 +72,52 @@ test('a source is given for every sentence in the notes that names an amount', (
     if (/₹/.test(issue.finding + issue.uncertain)) expect(issue.filingIds.length, issue.title).toBeGreaterThan(0)
   }
 })
+
+// found by the second review
+
+test('a profit larger than the revenue is noticed', () => {
+  for (const place of [1, 2]) {
+    const view = buildFrom(
+      [100, 120, 140].map((revenue, i) => accounts(2019 + i, revenue, i === place ? revenue * 10 : 9)),
+    )
+    const first = view.issues.find((i) => i.id === view.priorityIssueId)
+    expect(first?.code).toBe('profit-above-revenue')
+    expect(first?.filingIds).toEqual([`A${2019 + place}`])
+  }
+  // a profit equal to the revenue, or a large loss, can be ordinary
+  const view = buildFrom([accounts(2020, 100, 100), accounts(2021, 100, -500)])
+  expect(view.issues.filter((i) => i.code === 'profit-above-revenue')).toEqual([])
+})
+
+const loan = (id: string, form: string, filed: string, lender: string) => ({
+  id, form, filed, lender, amount_inr: 5000000,
+})
+
+test('a lender typed in capitals or with extra spaces is the same lender', () => {
+  const view = buildFrom([
+    loan('C1', 'Loan registered', '2020-01-01', 'First Bank'),
+    loan('C2', 'Loan repaid', '2021-01-01', ' FIRST  BANK '),
+  ])
+  expect(view.charges.map((c) => [c.status, c.filingIds])).toEqual([['satisfied', ['C1', 'C2']]])
+})
+
+test('a loan is never said to have no repayment when one in the file might be its own', () => {
+  const view = buildFrom([
+    loan('C1', 'Loan registered', '2020-01-01', 'First Bank'),
+    loan('C2', 'Loan repaid', '2021-01-01', 'First Bank Ltd'),
+  ])
+  // two names could be two lenders, so they aren't joined
+  expect(view.charges).toHaveLength(2)
+  expect(view.charges.map((c) => c.status)).toEqual(['unclear', 'unclear'])
+  expect(view.charges[0].reason).not.toContain('no satisfaction')
+})
+
+test('a change too small to see is not told as a rise or a fall', () => {
+  const [first] = buildFrom([accounts(2020, 100), accounts(2021, 100.01)]).story
+  expect(first.text).toBe('Filed revenue was about level at ₹1 crore from FY2020-21 to FY2021-22.')
+})
+
+test('the register knows which filing is flagged', () => {
+  const flagged = build(rawText).register.filter((f) => f.flagged).map((f) => f.id)
+  expect(flagged).toEqual(['S1239'])
+})

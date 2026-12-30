@@ -35,6 +35,10 @@ export function StatusBadge({ status }: { status: FilingStatus }) {
   return <Badge icon={icon} tone={tone} text={STATUS_LABEL[status]} />
 }
 
+export function FlagBadge() {
+  return <Badge icon="alert" tone="caution" text="Flagged" />
+}
+
 const CHARGE: Record<Charge['status'], IconName> = {
   unclear: 'question',
   registered: 'info',

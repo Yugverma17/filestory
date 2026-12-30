@@ -78,6 +78,7 @@ export interface Filing {
   textNumbers: string[] // fields where the number was typed as text
   problems: string[]
   status: FilingStatus
+  flagged: boolean // its year is out of pattern. it is still counted
   duplicateOf: string | null
   supersededBy: string | null
   raw: Readonly<RawFiling>

@@ -352,6 +352,12 @@ td .quiet {
   white-space: nowrap;
 }
 
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 .badge-caution {
   background: var(--caution-bg);
   color: var(--caution);

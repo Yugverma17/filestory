@@ -214,6 +214,12 @@ test('everything you can press on a phone has 44px of height', async ({ page }) 
     await page.goto('about:blank')
     await open(page, `/${hash}`)
     await page.waitForTimeout(400)
+    // on a busy computer the drawer can still be sliding in, and then nothing is where it will be
+    await page.waitForFunction(() => {
+      const sheet = document.querySelector('dialog[open]')!
+      const still = sheet.getAnimations({ subtree: true }).every((a) => a.playState !== 'running')
+      return still && sheet.getBoundingClientRect().bottom <= innerHeight + 1
+    })
     expect(await small(), hash).toEqual([])
   }
 })

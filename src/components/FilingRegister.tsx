@@ -4,7 +4,7 @@ import { formatFiled, formatFy, formatInr, formatNumber } from '../format/format
 import { compareDates } from '../processing/events.ts'
 import { asFiled } from '../processing/rawText.ts'
 import type { Filing, FilingStatus } from '../types.ts'
-import { StatusBadge } from './Badge.tsx'
+import { FlagBadge, StatusBadge } from './Badge.tsx'
 import { Icon } from './Icon.tsx'
 import { RawRecord } from './RawRecord.tsx'
 import { Section } from './Section.tsx'
@@ -105,7 +105,10 @@ function FilingRow({ filing }: { filing: Filing }) {
           )}
         </td>
         <td className={`cell-status status-${filing.status}`}>
-          <StatusBadge status={filing.status} />
+          <span className="badges">
+            <StatusBadge status={filing.status} />
+            {filing.flagged && <FlagBadge />}
+          </span>
         </td>
       </tr>
       {open && (
@@ -144,6 +147,9 @@ function searchText(filing: Filing): string {
     filing.mcaForm,
     filing.financialYear && formatFy(filing.financialYear),
     formatFiled(filing.filed, filing.filedRaw),
+    filing.flagged && 'flagged',
+    filing.revenue && formatInr(filing.revenue.inr),
+    filing.profit && formatInr(filing.profit.inr),
     ...filing.source.fields.map((field) => asFiled(filing, field.name)),
   ]
   return parts.filter(Boolean).join(' ').toLowerCase()
@@ -166,13 +172,13 @@ export function FilingRegister({ filings }: { filings: Filing[] }) {
         .map((filing) => ({ filing, text: searchText(filing) })),
     [filings, newestFirst],
   )
-  const wanted = filters.text.trim().toLowerCase()
-  const isFiltered = wanted !== '' || filters.form !== '' || filters.status !== ''
+  const words = filters.text.toLowerCase().split(/\s+/).filter(Boolean)
+  const isFiltered = words.length > 0 || filters.form !== '' || filters.status !== ''
   const found = rows
     .filter(({ filing, text }) => {
       if (filters.form && filing.label !== filters.form) return false
       if (filters.status && filing.status !== filters.status) return false
-      return text.includes(wanted)
+      return words.every((word) => text.includes(word))
     })
     .map((row) => row.filing)
   const forms = useMemo(() => [...new Set(filings.map((f) => f.label))].sort(), [filings])

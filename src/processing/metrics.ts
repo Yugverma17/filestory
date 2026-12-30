@@ -1,7 +1,9 @@
 import { reasonText } from '../copy.ts'
 import { formatCompact, formatFy, formatInr, formatPct } from '../format/format.ts'
 import type { Calc, Filing, NoValueReason, Revision, YearResult, YearState } from '../types.ts'
+import { readUnit } from './normalize.ts'
 import { record, type Trace } from './trace.ts'
+import { isText } from './validate.ts'
 
 // the values for one year, before anything is calculated from them
 export interface YearBase {
@@ -88,9 +90,8 @@ function whyNoValue(year: YearBase, field: 'revenue' | 'profit'): NoValueReason 
   if (year.state === 'missing') return 'missing-year'
   if (year.state === 'conflict' || !year.source) return 'version-conflict'
   if (year.source[field]) return null
-  return year.source.problems.some((p) => p.startsWith('Unit not recognised'))
-    ? 'unknown-unit'
-    : 'invalid-value'
+  const { unit } = year.source.raw
+  return isText(unit) && !readUnit(unit) ? 'unknown-unit' : 'invalid-value'
 }
 
 export function calculateYears(

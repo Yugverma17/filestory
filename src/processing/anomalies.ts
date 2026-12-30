@@ -317,6 +317,20 @@ export function findIssues(input: IssueInput, trace: Trace): Issue[] {
     })
   }
 
+  // a large loss is left out, because it can be ordinary in a small company's early years
+  for (const { source } of years) {
+    if (!source?.revenue || !source.profit || source.revenue.inr <= 0) continue
+    if (source.profit.inr <= source.revenue.inr) continue
+    add({
+      code: 'profit-above-revenue',
+      severity: 'high',
+      text: NOTES.profitAboveRevenue(source.id, source.financialYear!, source.revenue.inr, source.profit.inr),
+      contains: [named(source, 'revenue'), named(source, 'profit', true)],
+      filings: [source],
+      years: [source.financialYear!],
+    })
+  }
+
   const inFuture = unique.filter((f) => f.filed.ok && f.filed.iso > today)
   if (inFuture.length > 0) {
     add({

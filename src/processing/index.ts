@@ -37,6 +37,9 @@ export function buildCompanyView(fileText: string, today = dateToday()): BuildRe
 
   const bases = collectYears(register, trace)
   const flagged = findFlaggedYears(bases, trace)
+  for (const { financialYear, source } of bases) {
+    if (source) source.flagged = flagged.has(financialYear)
+  }
   const shortDays = shortFirstYearDays(unique, bases)
   const years = calculateYears(bases, flagged, shortDays !== null, trace)
   const revisions = compareRevisions(bases)

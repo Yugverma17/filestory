@@ -56,6 +56,7 @@ export const ISSUE_CATEGORY: Record<string, string> = {
   'flagged-year': CATEGORY.movement,
   'large-change': CATEGORY.movement,
   'negative-revenue': CATEGORY.movement,
+  'profit-above-revenue': CATEGORY.movement,
   'charge-order': CATEGORY.dates,
   'out-of-order': CATEGORY.dates,
   'future-date': CATEGORY.dates,
@@ -381,6 +382,16 @@ export const NOTES = {
       check: `Check the revenue line in the original ${formatFy(year)} accounts (${id}).`,
     }
   },
+  profitAboveRevenue(id: string, year: string, revenue: number, profit: number): NoteText {
+    return {
+      title: `${formatFy(year)} profit is larger than revenue`,
+      finding: `Filed profit is ${formatWords(profit)} on revenue of ${formatWords(revenue)}. The filing doesn\u2019t explain it.`,
+      whyItMatters: 'A company can only earn more than its sales if it has other income, and this file has no figure for that.',
+      treatment: 'We show both figures as filed.',
+      uncertain: 'Whether there was other income, or one of the two figures is in another unit.',
+      check: `Check the revenue, other income and profit lines in the original ${formatFy(year)} accounts (${id}).`,
+    }
+  },
   outOfOrder(ids: string[]): NoteText {
     return {
       title: 'Some records are out of date order',
@@ -489,6 +500,8 @@ export const CHARGE_REASON = {
     'Several filings have the same lender and amount, so we can\u2019t pair them up. Check the charge documents or ask the lender.',
   dateUnclear:
     'At least one filing date is unclear, so we can\u2019t tell the order. Check the charge documents or ask the lender.',
+  possibleMatch:
+    'A satisfaction filing in this file gives a different lender or amount, so we can\u2019t tell if it is for this charge. Check the charge documents or ask the lender.',
   registered: 'There is no satisfaction filing in this file.',
   satisfied: 'The satisfaction was filed after the registration, with the same lender and amount.',
 }

@@ -6,7 +6,7 @@ import { asFiled } from '../processing/rawText.ts'
 import { filingTrail, yearTrail } from '../processing/trace.ts'
 import type { CompanyView, Filing } from '../types.ts'
 import { AuditTrail } from './AuditTrail.tsx'
-import { SeverityBadge, StatusBadge } from './Badge.tsx'
+import { FlagBadge, SeverityBadge, StatusBadge } from './Badge.tsx'
 import { CopyButton } from './CopyButton.tsx'
 import { Icon } from './Icon.tsx'
 import { InspectSource } from './InspectSource.tsx'
@@ -205,7 +205,12 @@ function FilingContent({ id, startTab, view }: FilingContentProps) {
       <h2 id="drawer-title">
         {different.length > 1 ? `${countWord(different.length)} filings share this ID` : nameOf(main)}
       </h2>
-      {different.length < 2 && <StatusBadge status={main.status} />}
+      {different.length < 2 && (
+        <p className="badges">
+          <StatusBadge status={main.status} />
+          {main.flagged && <FlagBadge />}
+        </p>
+      )}
       <Tabs tab={tab} onChange={changeTab} />
 
       <div {...panel('overview')}>

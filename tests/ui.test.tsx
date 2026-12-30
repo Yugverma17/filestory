@@ -159,3 +159,16 @@ test.each([
     cleanup()
   }
 })
+
+test('filings can be found by several words, by the figures on the page and by the flag', () => {
+  const { container } = render(<CompanyPage view={build(rawText)} />)
+  const search = (text: string) => {
+    fireEvent.change(screen.getByLabelText('Search filings'), { target: { value: text } })
+    return [...container.querySelectorAll('.register .cell-id')].map((cell) => cell.textContent)
+  }
+  expect(search('FY2023-24 accounts')).toEqual(['S1239'])
+  expect(search('accounts  FY2023-24')).toEqual(['S1239'])
+  expect(search('11,24,60,000')).toEqual(['S1266'])
+  expect(search('flagged')).toEqual(['S1239'])
+  expect(search('accounts nothing')).toEqual([])
+})

@@ -116,7 +116,11 @@ function revenueTrend(input: StoryInput, usable: YearResult[]): StorySentence[] 
   const gap = missing.length > 0 ? `, with no ${listYears(missing.map((y) => y.financialYear))} accounts in this file` : ''
   const change = end.revenue.inr - start.revenue.inr
   const verb = change > 0 ? 'rose from' : change < 0 ? 'fell from' : 'was level, going from'
-  const text = `Filed revenue ${verb} ${formatWords(start.revenue.inr)} in ${fy(start)} to ${formatWords(end.revenue.inr)} in ${fy(end)}${gap}.`
+  const [from, to] = [formatWords(start.revenue.inr), formatWords(end.revenue.inr)]
+  const text =
+    change !== 0 && from === to
+      ? `Filed revenue was about level at ${to} from ${fy(start)} to ${fy(end)}${gap}.`
+      : `Filed revenue ${verb} ${from} in ${fy(start)} to ${to} in ${fy(end)}${gap}.`
   return [say('fact', text, [start.sourceFilingId, end.sourceFilingId])]
 }
 

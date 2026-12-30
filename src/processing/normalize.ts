@@ -36,7 +36,7 @@ const UNIT_NAMES: Record<string, Unit> = {
 }
 
 // also "Rs. in lakhs", "INR crore" or just "Rs."
-function readUnit(value: unknown): Unit | null {
+export function readUnit(value: unknown): Unit | null {
   if (!isText(value)) return null
   const match = /^(inr|rs\.?|₹)?\s*(?:in\s+)?([a-z]*)\.?$/.exec(value.trim().toLowerCase())
   if (!match) return null
@@ -211,6 +211,7 @@ export function normalizeFiling(
     textNumbers,
     problems,
     status: problems.length > 0 ? 'needs-review' : 'counted',
+    flagged: false,
     duplicateOf: null,
     supersededBy: null,
     raw,
