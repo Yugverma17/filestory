@@ -53,6 +53,12 @@ Prompt 11 was about publishing. I also changed two things on the page: the last 
 repeated the missing year, so it now covers the shares, directors and charge, and the timeline's key
 moments now include the FY2019-20 loss and the FY2020-21 gap.
 
+Two problems only showed once the site was live. On a real connection the text jumped as each font
+arrived, which never happened on my own computer. And a third new reviewer, scoring the live page, gave it
+**78**. It found that a filing opened again on the last tab used, not the one in its link, and that
+searching the register for "11.25 Cr" or "duplicate" found nothing. All three are fixed, with tests. Its
+main criticism still stands: the AI, or a second AI, caught more of these mistakes than I did.
+
 ## The rules I kept repeating
 
 - **Never guess.** A missing figure isn't zero, and an odd one isn't a typing mistake. FY2023-24 looks

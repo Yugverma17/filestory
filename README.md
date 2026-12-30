@@ -53,7 +53,7 @@ Then open the address it prints, which ends in `/filestory/`.
 | `npm run preview` | Serves that build on your computer |
 | `npm run lint` | Checks the code with oxlint |
 | `npm test` | Logic and page tests, about 15 seconds |
-| `npm run e2e` | The page in Chromium, Firefox and WebKit, about 6 minutes. Run `npx playwright install` once first |
+| `npm run e2e` | The page in Chromium, Firefox and WebKit, about 7 minutes. Run `npx playwright install` once first |
 
 ## Architecture
 
@@ -141,7 +141,7 @@ rule, not an accounting standard, and it misses smaller jumps.
 
 ## Testing
 
-The last full run passed 227 unit and page tests and 327 browser tests. Five browser tests were skipped:
+The last full run passed 229 unit and page tests and 327 browser tests. Five browser tests were skipped:
 copying in WebKit, because it could overwrite the real clipboard, and a check for jumps while loading
 that only Chromium can measure (two sizes, in the two other browsers).
 
@@ -173,7 +173,10 @@ file of data gets nothing from them that it needs.
 
 - It reads the one file it is built with. There is no upload.
 - Dates are filing dates, so the event itself may have been earlier.
-- The MCA form names (AOC-4 and so on) are a mapping made for this page. The file uses plain names.
+- The MCA form names (AOC-4 and so on) are a mapping made for this page. The file uses plain names, and
+  the page calls "Loan registered" and "Loan repaid" a charge registered and a charge satisfied.
+- A year is only flagged when the years on both sides have accounts. Beside a missing year, a tenfold jump
+  gets a "Large change" note, but its growth is still shown.
 - Profit is only checked against the same year's revenue. A sudden change in profit alone isn't flagged.
 - Two spellings of a lender, such as "Bank" and "Bank Ltd", are treated as two lenders. The page says when
   that leaves a charge unclear.
