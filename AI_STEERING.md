@@ -2,7 +2,8 @@
 
 An AI (Claude Code) wrote nearly all of the code, the tests and the first draft of these docs. My part
 was the prompts, the rules and the decisions. There were ten prompts, and they are in
-[docs/PROMPTS.md](docs/PROMPTS.md) word for word.
+[docs/PROMPTS.md](docs/PROMPTS.md) word for word. What the AI said back, where it matters, is in
+[docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 The plan was simple: no code until the data was understood, no page until the numbers were tested,
 and after each stage a prompt whose job was to find what was wrong with the one before.
@@ -43,6 +44,11 @@ Fixing the 768px table then caused a new bug: the last column was cut off, and t
 test passed. A screenshot showed it. The test skipped anything inside a clipped box, so a better one
 was added first, and it failed at four widths.
 
+After the fixes, a second new reviewer gave it **73**. It found five more: a profit ten times larger than
+the revenue passed without a note, "First Bank" and "FIRST BANK" were counted as two lenders, a change
+too small to see was called a rise, the flagged filing looked normal in the register, and searching for
+two words often found nothing. Those are fixed the same way.
+
 ## The rules I kept repeating
 
 - **Never guess.** A missing figure isn't zero, and an odd one isn't a typing mistake. FY2023-24 looks
@@ -56,8 +62,8 @@ was added first, and it failed at four widths.
 
 ## What this doesn't prove
 
-- The AI also ran the checks. The figures were recalculated outside the app's code three times (the
-  audit, the seven fixtures and the reviewer), but that isn't the same as a CA checking them.
+- The AI also ran the checks. The figures were recalculated outside the app's code four times
+  (the audit, the seven fixtures and both reviewers), but that isn't the same as a CA checking them.
 - The Git history starts at the end. The commits split the finished work into parts. They are not a
   record of the days it was built.
 - Not tested: a real phone, and a screen reader.

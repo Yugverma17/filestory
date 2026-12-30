@@ -118,4 +118,5 @@ histories can be longer and messier than this sample.
 - The MCA form names (AOC-4 and so on) are a mapping made for this page. The file uses plain names.
 - One browser test is skipped: copying in WebKit, because it could overwrite the real clipboard.
 - It hasn't been tried on a real phone or with a screen reader.
+- Profit is only checked against the same year's revenue. A sudden change in profit alone isn't flagged.
 - The page is long: about 8,600 pixels on a phone. The bar at the bottom jumps between sections.
