@@ -1,0 +1,11 @@
+{
+  "company": "Test Private Limited",
+  "filings": [
+    {"id": "A1", "form": "Accounts", "filed": "2021-10-30", "financial_year": "2020-21", "unit": "lakhs", "revenue": 100, "profit": 10},
+    {"id": "A1", "form": "Accounts", "filed": "2022-10-30", "financial_year": "2021-22", "unit": "lakhs", "revenue": 150, "profit": 15},
+    {"id": "S1", "form": "Share allotment", "filed": "2022-01-01", "financial_year": null, "shares": 100, "raised_inr": 1000},
+    {"id": "S1", "form": "Share allotment", "filed": "2022-02-01", "financial_year": null, "shares": 200, "raised_inr": 5000},
+    {"id": "R1", "form": "Annual return", "filed": "2021-12-01", "financial_year": "2020-21", "shareholders": 2},
+    {"id": "R1", "form": "Annual return", "filed": "2022-12-01", "financial_year": "2021-22", "shareholders": 3}
+  ]
+}
