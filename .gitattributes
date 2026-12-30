@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# the tests check these byte for byte
+src/data/filings.json -text
+tests/fixtures/* -text
