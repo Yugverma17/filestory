@@ -1,3 +1,40 @@
+/* shown until the real fonts arrive. they are stretched to the same width, so the lines
+   break in the same places and the page doesn't jump */
+@font-face {
+  font-family: 'Serif stand-in';
+  font-weight: 400;
+  src: local('Georgia');
+  size-adjust: 104.5%;
+}
+
+@font-face {
+  font-family: 'Serif stand-in';
+  font-weight: 600;
+  src: local('Georgia Bold');
+  size-adjust: 92.2%;
+}
+
+@font-face {
+  font-family: 'Sans stand-in';
+  font-weight: 400;
+  src: local('Arial');
+  size-adjust: 105.2%;
+}
+
+@font-face {
+  font-family: 'Sans stand-in';
+  font-weight: 500;
+  src: local('Arial');
+  size-adjust: 106.2%;
+}
+
+@font-face {
+  font-family: 'Sans stand-in';
+  font-weight: 600;
+  src: local('Arial Bold');
+  size-adjust: 101.8%;
+}
+
 :root {
   --canvas: #faf8f4;
   --surface: #ffffff;
@@ -18,8 +55,8 @@
   --neutral: #4f5b70;
   --neutral-bg: #eceef2;
 
-  --serif: 'Source Serif 4', Georgia, serif;
-  --sans: 'Inter', system-ui, sans-serif;
+  --serif: 'Source Serif 4', 'Serif stand-in', Georgia, serif;
+  --sans: 'Inter', 'Sans stand-in', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --radius: 10px;

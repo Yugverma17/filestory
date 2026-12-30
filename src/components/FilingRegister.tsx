@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
-import { EMPTY, STATUS_LABEL } from '../copy.ts'
+import { EMPTY, FILE_NAME, STATUS_LABEL } from '../copy.ts'
 import { formatFiled, formatFy, formatInr, formatNumber } from '../format/format.ts'
 import { compareDates } from '../processing/events.ts'
 import { asFiled } from '../processing/rawText.ts'
@@ -249,11 +249,16 @@ export function FilingRegister({ filings }: { filings: Filing[] }) {
           </div>
         )}
       </div>
-      {found.length > limit && (
-        <button type="button" className="button" onClick={() => setLimit(limit + PAGE)}>
-          Show more
-        </button>
-      )}
+      <div className="register-end">
+        {found.length > limit && (
+          <button type="button" className="button" onClick={() => setLimit(limit + PAGE)}>
+            Show more
+          </button>
+        )}
+        <a className="button" href={`${import.meta.env.BASE_URL}data/${FILE_NAME}`} download={FILE_NAME}>
+          Download the original file ({FILE_NAME})
+        </a>
+      </div>
     </Section>
   )
 }

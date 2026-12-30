@@ -7,7 +7,8 @@ export async function open(page: Page, path: string, waitUntil: 'load' | 'domcon
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
-  await page.goto(path, { waitUntil })
+  // the site isn't at the root of its host, so the path is added to where the site is
+  await page.goto(path.replace(/^\//, ''), { waitUntil })
   await page.locator('h1').waitFor()
   return errors
 }

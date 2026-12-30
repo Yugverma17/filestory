@@ -245,6 +245,13 @@ td .quiet {
   margin-top: 16px;
 }
 
+.register-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
 .text-button {
   padding: 0;
   background: none;
@@ -1244,6 +1251,11 @@ tbody th {
 
 .event-flagged .event-body::before {
   border-color: var(--caution-mark);
+}
+
+.event-gap .event-body::before {
+  border-style: dashed;
+  border-color: var(--ink-3);
 }
 
 .event h3 {

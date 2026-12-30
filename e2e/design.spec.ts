@@ -250,7 +250,7 @@ test.describe('loading the charts', () => {
   test('the page still works when the charts can’t be downloaded', async ({ page }) => {
     await page.setViewportSize(DESKTOP)
     await page.route(chartCode, (route) => route.abort())
-    await page.goto('/')
+    await page.goto('')
     await expect(page.getByText('The charts didn’t load. The same figures are in the table below.')).toBeVisible()
     await expect(page.locator('.year-table')).toContainText('₹11,24,60,000')
   })
