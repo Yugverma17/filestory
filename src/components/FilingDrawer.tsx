@@ -308,6 +308,15 @@ export function FilingDrawer({ view }: { view: CompanyView }) {
   if (target && target !== last) setLast(target)
   const shown = target ?? last
 
+  // counts each opening, so a filing never opens again on the tab it was left on
+  const isOpen = target !== null
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  const [timesOpened, setTimesOpened] = useState(0)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) setTimesOpened(timesOpened + 1)
+  }
+
   useEffect(() => {
     const element = dialog.current
     if (!element) return
@@ -317,7 +326,6 @@ export function FilingDrawer({ view }: { view: CompanyView }) {
   }, [target])
 
   // holds the page still behind the drawer. the padding fills in for the scrollbar
-  const isOpen = target !== null
   useEffect(() => {
     if (!isOpen) return
     const { documentElement: page, body } = document
@@ -355,7 +363,7 @@ export function FilingDrawer({ view }: { view: CompanyView }) {
         </div>
         {shown?.kind === 'filing' && (
           <FilingContent
-            key={`${shown.key}/${shown.tab}`}
+            key={`${timesOpened}/${shown.key}/${shown.tab}`}
             id={shown.key}
             startTab={shown.tab}
             view={view}

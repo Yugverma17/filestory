@@ -173,3 +173,18 @@ test('filings can be found by several words, by the figures on the page and by t
   expect(search('flagged')).toEqual(['S1239'])
   expect(search('accounts nothing')).toEqual([])
 })
+
+test('filings can be found by the short amounts, the status and a loss', () => {
+  const { container } = render(<CompanyPage view={build(rawText)} />)
+  const search = (text: string) => {
+    fireEvent.change(screen.getByLabelText('Search filings'), { target: { value: text } })
+    return [...container.querySelectorAll('.register .cell-id')].map((cell) => cell.textContent)
+  }
+  expect(search('11.25 Cr')).toEqual(['S1266'])
+  expect(search('11.25 crore')).toEqual(['S1266'])
+  expect(search('₹1.2 crore').sort()).toEqual(['S1102', 'S1190'])
+  expect(search('45,00,000')).toEqual(['S1077'])
+  expect(search('duplicate')).toEqual(['S1081'])
+  expect(search('superseded')).toEqual(['S1166'])
+  expect(search('loss')).toEqual(['S1129', 'S1014'])
+})

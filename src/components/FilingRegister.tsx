@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { EMPTY, FILE_NAME, STATUS_LABEL } from '../copy.ts'
-import { formatFiled, formatFy, formatInr, formatNumber } from '../format/format.ts'
+import { formatCompact, formatFiled, formatFy, formatInr, formatNumber, formatWords } from '../format/format.ts'
 import { compareDates } from '../processing/events.ts'
 import { asFiled } from '../processing/rawText.ts'
 import type { Filing, FilingStatus } from '../types.ts'
@@ -141,15 +141,18 @@ function FilingRow({ filing }: { filing: Filing }) {
 
 // the words you can search a filing by. field names are left out, or "lender" would match every loan
 function searchText(filing: Filing): string {
+  const { amount_inr: charge, raised_inr: raised } = filing.raw
+  const amounts = [filing.revenue?.inr, filing.profit?.inr, charge, raised].filter((n) => typeof n === 'number')
   const parts = [
     filing.id,
     filing.label,
     filing.mcaForm,
     filing.financialYear && formatFy(filing.financialYear),
     formatFiled(filing.filed, filing.filedRaw),
+    STATUS_LABEL[filing.status],
     filing.flagged && 'flagged',
-    filing.revenue && formatInr(filing.revenue.inr),
-    filing.profit && formatInr(filing.profit.inr),
+    filing.profit && filing.profit.inr < 0 && 'loss',
+    ...amounts.flatMap((n) => [formatInr(n), formatCompact(n), formatWords(n)]),
     ...filing.source.fields.map((field) => asFiled(filing, field.name)),
   ]
   return parts.filter(Boolean).join(' ').toLowerCase()

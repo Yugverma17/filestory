@@ -132,3 +132,16 @@ test('what the audit trail says will be on the page really is there', async () =
   })
   vi.restoreAllMocks()
 })
+
+test('a filing opened again starts on its overview, as its link says', async () => {
+  show('#filing/S1239')
+  const open = (hash: string) => {
+    window.location.hash = hash
+    fireEvent(window, new HashChangeEvent('hashchange'))
+  }
+  fireEvent.click(await screen.findByRole('tab', { name: 'Audit trail' }))
+  expect(window.location.hash).toBe('#filing/S1239/trail')
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  open('#filing/S1239')
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true'))
+})
