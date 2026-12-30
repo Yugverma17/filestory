@@ -6,7 +6,7 @@ import { Icon } from './Icon.tsx'
 import { Paged } from './Paged.tsx'
 import { Section } from './Section.tsx'
 import { SourceList } from './SourceChip.tsx'
-import { StoryParagraph } from './StoryText.tsx'
+import { KeepYears, StoryParagraph } from './StoryText.tsx'
 import { Tip } from './Tip.tsx'
 
 function LinkedEvents({ ids }: { ids: string[] }) {
@@ -24,19 +24,24 @@ function EventItem({ event, newYear }: { event: TimelineEvent; newYear: string |
   const cited = event.sentences.flatMap((s) => s.filingIds)
   const related = event.linkedFilingIds.filter((id) => !cited.includes(id))
   return (
-    <li className={`event ${event.flagged ? 'event-flagged' : ''}`}>
+    <li className={`event ${event.flagged ? 'event-flagged' : ''} ${event.kind === 'gap' ? 'event-gap' : ''}`}>
       <div className="event-when">
         {newYear && (
           <span className="event-year" aria-hidden="true">
             {newYear}
           </span>
         )}
-        <p className="event-date">{formatFiled(event.filed, event.filedRaw)}</p>
+        {/* a gap was never filed, so it has the year it covers instead of a date */}
+        <p className="event-date">
+          {event.kind === 'gap' ? event.filedRaw : formatFiled(event.filed, event.filedRaw)}
+        </p>
       </div>
       <div className="event-body">
         <h3>
           {event.flagged && <Icon name="alert" />}
-          {event.title}
+          <span>
+            <KeepYears text={event.title} />
+          </span>
         </h3>
         <StoryParagraph sentences={event.sentences} />
         {related.length > 0 && <LinkedEvents ids={related} />}
@@ -58,6 +63,7 @@ export function Timeline({ events, total }: { events: TimelineEvent[]; total: nu
         <>
           {showAll ? 'Every filing' : 'Key moments'}, in the order they were{' '}
           <Tip text={TIPS.filedOn}>filed</Tip>.
+          {shown.some((e) => e.kind === 'gap') && ' A gap sits where the missing year ended.'}
         </>
       }
     >

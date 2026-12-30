@@ -80,7 +80,8 @@ test('a shared link opens the comparison', async () => {
 test('register search, filters and sorting', async () => {
   render(<CompanyPage view={build(rawText)} />)
   const register = region('Filing register')
-  const ids = () => register.getAllByRole('link').map((link) => link.textContent)
+  // the table's own links. the download link is below it
+  const ids = () => within(register.getByRole('table')).getAllByRole('link').map((link) => link.textContent)
   expect(ids()).toHaveLength(19)
   expect(ids()[0]).toBe('S1266')
 
@@ -106,9 +107,9 @@ test('register search, filters and sorting', async () => {
 test('the timeline opens up to every filing', async () => {
   render(<CompanyPage view={build(rawText)} />)
   const timeline = region('Timeline')
-  expect(timeline.getAllByRole('heading', { level: 3 })).toHaveLength(8)
+  expect(timeline.getAllByRole('heading', { level: 3 })).toHaveLength(10)
   await userEvent.click(timeline.getByRole('button', { name: 'Show all 18 filings' }))
-  expect(timeline.getAllByRole('heading', { level: 3 })).toHaveLength(17)
+  expect(timeline.getAllByRole('heading', { level: 3 })).toHaveLength(18) // 17 for the filings, 1 for the gap
 })
 
 test('story sentences show their tag, sources and formula', () => {

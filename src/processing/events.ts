@@ -1,11 +1,20 @@
 import { CHARGE_LABEL, CHARGE_REASON, EVENTS } from '../copy.ts'
-import { formatFy, formatInr, formatNumber, shortList } from '../format/format.ts'
-import type { Allotment, Charge, Filing, ParsedDate, ShareholderCount, TimelineEvent } from '../types.ts'
-import { describeDirectors, describeFiling, makeContext, type EventContext } from './story.ts'
+import { consecutiveRuns, formatFy, formatInr, formatIso, formatNumber, shortList } from '../format/format.ts'
+import type {
+  Allotment,
+  Charge,
+  Filing,
+  ParsedDate,
+  ShareholderCount,
+  TimelineEvent,
+  YearResult,
+} from '../types.ts'
+import { startYear } from './metrics.ts'
+import { describeDirectors, describeFiling, gapSentences, makeContext, type EventContext } from './story.ts'
 import { record, type Trace } from './trace.ts'
 import { isCount, isNumber, isText } from './validate.ts'
 
-const MAX_KEY_MOMENTS = 8
+const MAX_KEY_MOMENTS = 10
 const MAX_LINKED = 10
 
 export function compareDates(a: ParsedDate, b: ParsedDate): number {
@@ -143,6 +152,7 @@ export function buildAllotments(filings: Filing[], trace: Trace): Allotment[] {
 
 export function buildEvents(
   filings: Filing[],
+  years: YearResult[],
   charges: Charge[],
   flagged: Set<string>,
   latestYear: string | null,
@@ -154,7 +164,12 @@ export function buildEvents(
   const context = makeContext(unique, charges, flagged)
   const partsOf = new Map<string, Filing[]>()
   const incorporation = unique.find((f) => f.kind === 'incorporation')
-  const events = unique.filter((f) => !isDirector(f)).map((f) => makeEvent(f, context))
+  const turned = turnedToLoss(years)
+  const gaps = findGaps(years)
+  const events = [
+    ...unique.filter((f) => !isDirector(f)).map((f) => makeEvent(f, context, turned)),
+    ...gaps.map((gap) => gap.event),
+  ]
 
   // someone leaving and someone joining on the same day reads better as one event
   const directorDays = Map.groupBy(unique.filter(isDirector), (f) =>
@@ -166,8 +181,20 @@ export function buildEvents(
   }
 
   events.sort((a, b) => compareDates(a.filed, b.filed))
-  markKeyMoments(events, context.byKey, latestYear)
+  markKeyMoments(events, context.byKey, latestYear, turned)
+  for (const { event, run } of gaps) {
+    record(trace, {
+      stage: 'presentation',
+      what: 'Timeline',
+      input: 'No accounts in this file',
+      output: event.title,
+      main: true,
+      tone: 'unclear',
+      years: run,
+    })
+  }
   for (const event of events) {
+    if (event.kind === 'gap') continue
     const parts = partsOf.get(event.recordKey) ?? [context.byKey.get(event.recordKey)!]
     record(trace, {
       stage: 'presentation',
@@ -179,6 +206,34 @@ export function buildEvents(
     })
   }
   return events
+}
+
+// accounts with a loss, when the accounts before them show a profit
+function turnedToLoss(years: YearResult[]): Set<string> {
+  const known = years.filter((y) => y.profit && !y.flagged)
+  const turned = known.filter((y, i) => y.profit!.inr < 0 && i > 0 && known[i - 1].profit!.inr > 0)
+  return new Set(turned.map((y) => y.financialYear))
+}
+
+function findGaps(years: YearResult[]): { event: TimelineEvent; run: string[] }[] {
+  const missing = years.filter((y) => y.state === 'missing').map((y) => y.financialYear)
+  return consecutiveRuns(missing).map((run) => {
+    const yearEnd = (year: string) => `${startYear(year) + 1}-03-31`
+    const event: TimelineEvent = {
+      recordKey: `gap-${run[0]}`,
+      filingId: null,
+      kind: 'gap',
+      filed: { ok: true, iso: yearEnd(run[0]) },
+      // spaces that don't break, so the date stays in one piece
+      filedRaw: `${run.length > 1 ? 'Years' : 'Year'} to ${formatIso(yearEnd(run.at(-1)!)).replaceAll(' ', '\u00a0')}`,
+      title: EVENTS.gap(run),
+      sentences: gapSentences(years, years.findIndex((y) => y.financialYear === run[0]), run.length),
+      isKeyMoment: false,
+      flagged: false,
+      linkedFilingIds: [],
+    }
+    return { event, run }
+  })
 }
 
 function makeDirectorEvent(group: Filing[], incorporation: Filing | undefined): TimelineEvent {
@@ -208,12 +263,12 @@ function baseEvent(filing: Filing): TimelineEvent {
   }
 }
 
-function makeEvent(filing: Filing, context: EventContext): TimelineEvent {
+function makeEvent(filing: Filing, context: EventContext, turned: Set<string>): TimelineEvent {
   const { financialYear } = filing
   const charge = context.chargeOf.get(filing.recordKey)
   return {
     ...baseEvent(filing),
-    title: eventTitle(filing),
+    title: eventTitle(filing, turned),
     sentences: describeFiling(filing, context),
     flagged:
       filing.kind === 'accounts' && financialYear !== null && context.flagged.has(financialYear),
@@ -221,7 +276,7 @@ function makeEvent(filing: Filing, context: EventContext): TimelineEvent {
   }
 }
 
-function eventTitle(filing: Filing): string {
+function eventTitle(filing: Filing, turned: Set<string>): string {
   const { financialYear } = filing
   switch (filing.kind) {
     case 'incorporation':
@@ -241,6 +296,7 @@ function eventTitle(filing: Filing): string {
           : EVENTS.originalAccounts(financialYear)
       }
       if (financialYear && filing.markedRevised) return EVENTS.revisedAccounts(financialYear)
+      if (financialYear && turned.has(financialYear)) return EVENTS.lossAccounts(financialYear)
       return EVENTS.accounts(financialYear)
     default:
       return filing.label
@@ -251,13 +307,17 @@ function markKeyMoments(
   events: TimelineEvent[],
   byKey: Map<string, Filing>,
   latestYear: string | null,
+  turned: Set<string>,
 ) {
   const filingOf = (event: TimelineEvent) => byKey.get(event.recordKey)
+  const isCurrent = (event: TimelineEvent) => filingOf(event)?.status !== 'superseded'
   // most important first, in case there are more than fit
   const rules: ((event: TimelineEvent) => boolean)[] = [
     (e) => e.kind === 'incorporation',
     (e) => e.flagged,
     (e) => e.kind === 'accounts' && filingOf(e)?.financialYear === latestYear,
+    (e) => e.kind === 'accounts' && isCurrent(e) && turned.has(filingOf(e)?.financialYear ?? ''),
+    (e) => e.kind === 'gap',
     (e) => e.kind === 'charge-registered' || e.kind === 'charge-satisfied',
     (e) => e.kind === 'accounts' && filingOf(e)?.markedRevised === true,
     (e) => e.kind === 'share-allotment',

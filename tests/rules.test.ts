@@ -121,7 +121,7 @@ test('every filing id on the page exists in the register', () => {
   const used = [
     ...view.story.flatMap((s) => s.filingIds),
     ...view.issues.flatMap((i) => i.filingIds),
-    ...view.events.flatMap((e) => [e.filingId, ...e.linkedFilingIds]),
+    ...view.events.filter((e) => e.kind !== 'gap').flatMap((e) => [e.filingId!, ...e.linkedFilingIds]),
     ...view.charges.flatMap((c) => c.filingIds),
     ...view.years.flatMap((y) => [y.marginPct, y.revenueGrowthPct, y.profitChangeInr].flatMap((c) => c.filingIds)),
   ]

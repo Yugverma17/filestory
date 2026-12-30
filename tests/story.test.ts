@@ -110,3 +110,68 @@ test('the wording follows the data for other companies', () => {
   expect(text(...high)).toContain('ten times or more')
   expect(text(...high)).not.toContain('highest of any year')
 })
+
+const loan = (id: string, form: string, filed: string) => ({ id, form, filed, lender: 'A Bank', amount_inr: 5000000 })
+const lastPoint = (filings: unknown[]) => buildFrom(filings).story.at(-1)!
+
+test('the last point of the summary covers the filings that are not accounts', () => {
+  expect(view.story).toHaveLength(5)
+  expect(view.story[4].filingIds).toEqual(['S1077', 'S1130', 'S1131', 'S1102', 'S1190'])
+
+  // it follows the data, so other filings give another sentence
+  const base = [accounts(2020, 100, 5), accounts(2021, 120, 6)]
+  const shares = { id: 'P1', form: 'Share allotment', filed: '2021-01-01', shares: 200, raised_inr: 300000 }
+  expect(lastPoint([...base, shares, { ...shares, id: 'P2' , filed: '2022-01-01', shares: 300 }]).text).toBe(
+    'Outside the accounts, the filings show 500 new shares in 2 allotments raising ₹6 lakh.',
+  )
+  expect(lastPoint([...base, loan('C1', 'Loan registered', '2020-05-01')]).text).toBe(
+    'Outside the accounts, the filings show a ₹50 lakh charge with no satisfaction filing.',
+  )
+  const repaid = [loan('C1', 'Loan registered', '2020-05-01'), loan('C2', 'Loan repaid', '2021-05-01')]
+  expect(lastPoint([...base, ...repaid]).text).toBe(
+    'Outside the accounts, the filings show a ₹50 lakh charge that was later satisfied.',
+  )
+  // with nothing to say it isn't there
+  expect(JSON.stringify(buildFrom(base).story)).not.toContain('Outside the accounts')
+})
+
+test('a missing year stays in the summary when no other point mentions it', () => {
+  const text = (filings: unknown[]) => buildFrom(filings).story.map((s) => s.text).join(' ')
+  // the first point only runs up to the flagged year, and the gap is after it
+  const filings = [100, 110, 1, 120].map((revenue, i) => accounts(2015 + i, revenue, revenue / 10))
+  expect(text([...filings, accounts(2020, 130, 13)])).toContain('with none for FY2019-20')
+  expect(text([...filings, accounts(2020, 130, 13), loan('C1', 'Loan registered', '2020-05-01')])).toContain('FY2019-20')
+})
+
+test('the key moments include a year that turned to a loss, and a gap in the accounts', () => {
+  const key = view.events.filter((e) => e.isKeyMoment)
+  expect(key.map((e) => e.title)).toEqual([
+    'Company incorporated',
+    'New shares allotted',
+    'Charge satisfaction filed',
+    'Charge registered',
+    expect.stringContaining('joined'),
+    'FY2019-20 accounts show a loss',
+    'No accounts in this file for FY2020-21',
+    'FY2021-22 accounts, revised version',
+    'FY2023-24 accounts',
+    'FY2024-25 accounts',
+  ])
+  const [loss, gap] = [key[5], key[6]]
+  expect(loss.filingId).toBe('S1129')
+  // there is no filing to point at, so it points at the accounts on each side
+  expect([gap.filingId, gap.kind]).toEqual([null, 'gap'])
+  expect(gap.sentences[0].filingIds).toEqual(['S1129', 'S1171'])
+})
+
+test('the loss and gap moments follow the data', () => {
+  const titles = (filings: unknown[]) => buildFrom(filings).events.filter((e) => e.isKeyMoment).map((e) => e.title)
+  // a loss in the first accounts, or after another loss, is not a turn
+  expect(titles([accounts(2019, 100, -5), accounts(2020, 100, -4), accounts(2021, 100, 3)])).toEqual(['FY2021-22 accounts'])
+  // two missing years in a row are one gap, placed where those years would be
+  expect(titles([accounts(2017, 100, 5), accounts(2018, 100, -5), accounts(2021, 100, 3)])).toEqual([
+    'FY2018-19 accounts show a loss',
+    'No accounts in this file for FY2019-20 and FY2020-21',
+    'FY2021-22 accounts',
+  ])
+})

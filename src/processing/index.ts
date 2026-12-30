@@ -61,7 +61,7 @@ export function buildCompanyView(fileText: string, today = dateToday()): BuildRe
   }
 
   const latestYear = years.findLast((y) => y.revenue && !y.flagged)?.financialYear ?? null
-  const events = buildEvents(register, charges, flagged, latestYear, trace)
+  const events = buildEvents(register, years, charges, flagged, latestYear, trace)
   const allotments = buildAllotments(register, trace)
   for (const filing of register) {
     record(trace, {
@@ -73,7 +73,7 @@ export function buildCompanyView(fileText: string, today = dateToday()): BuildRe
       filings: [filing],
     })
   }
-  const storyInput = { years, filings: register, revisions, shortFirstYearDays: shortDays }
+  const storyInput = { years, filings: register, revisions, shortFirstYearDays: shortDays, allotments, charges }
 
   const dates = unique.flatMap((f) => (f.filed.ok ? [f.filed.iso] : [])).sort()
   const withAccounts = years.filter((y) => y.state !== 'missing')

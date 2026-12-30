@@ -39,7 +39,7 @@ test.each(working)('%s: nothing broken in the processed data', (name) => {
   expect(badValues(view)).toEqual([])
   expect(view.story.length).toBeGreaterThan(0)
   // each filing is on the timeline exactly once
-  const shown = view.events.flatMap((e) => [e.filingId, ...(e.kind.startsWith('director') ? e.linkedFilingIds : [])])
+  const shown = view.events.filter((e) => e.kind !== 'gap').flatMap((e) => [e.filingId, ...(e.kind.startsWith('director') ? e.linkedFilingIds : [])])
   const unique = view.register.filter((f) => f.status !== 'duplicate').map((f) => f.id)
   expect(shown.sort()).toEqual(unique.sort())
   // a figure that isn't there stays empty, it never turns into 0

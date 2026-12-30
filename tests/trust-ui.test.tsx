@@ -128,7 +128,7 @@ test('what the audit trail says will be on the page really is there', async () =
     checked[what] = (checked[what] ?? 0) + 1
   }
   expect(checked).toEqual({
-    Revenue: 8, Profit: 8, Timeline: 17, 'Filing register': 19, 'Charge status': 1, 'Price per share': 1, 'On the page': 1,
+    Revenue: 8, Profit: 8, Timeline: 18, 'Filing register': 19, 'Charge status': 1, 'Price per share': 1, 'On the page': 1,
   })
   vi.restoreAllMocks()
 })

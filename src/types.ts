@@ -161,9 +161,9 @@ export interface TraceStep {
 
 export interface TimelineEvent {
   recordKey: string
-  filingId: string
-  kind: FilingKind
-  filed: ParsedDate
+  filingId: string | null // a gap in the accounts has no filing
+  kind: FilingKind | 'gap'
+  filed: ParsedDate // for a gap, the end of its first year, which only sets its place
   filedRaw: string
   title: string
   sentences: StorySentence[]

@@ -98,7 +98,7 @@ test('the summary at the top reads as expected', () => {
     'The first profit in this file is for FY2017-18, with one later loss, in FY2019-20.',
     'The latest accounts, for FY2024-25, show a profit of ₹1.02 crore on revenue of ₹11.25 crore, or about ₹9 for every ₹100 of sales.',
     'The FY2023-24 accounts show revenue of only ₹8.91 lakh, which the filings don’t explain, so check the original document.',
-    'The accounts in this file run from FY2016-17 to FY2024-25, with none for FY2020-21.',
+    'Outside the accounts, the filings show 15,000 new shares raising ₹45 lakh, one director leaving and one joining, and a ₹1.2 crore charge whose status is unclear.',
   ])
 })
 
@@ -125,8 +125,8 @@ test('issues match the audit', () => {
   expect(view.priorityIssueId).toBe(byCode('flagged-year').id)
 })
 
-test('eight key moments out of all the events', () => {
-  expect(view.events.filter((e) => e.isKeyMoment)).toHaveLength(8)
-  const covered = view.events.length + 1 // the two director changes share one event
+test('ten key moments out of all the events', () => {
+  expect(view.events.filter((e) => e.isKeyMoment)).toHaveLength(10)
+  const covered = view.events.filter((e) => e.filingId).length + 1 // the two director changes share one event
   expect(covered).toBe(view.company.uniqueFilings)
 })

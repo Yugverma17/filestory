@@ -10,6 +10,7 @@ import {
   listYears,
 } from '../format/format.ts'
 import type {
+  Allotment,
   Charge,
   Filing,
   Revision,
@@ -29,6 +30,8 @@ export interface StoryInput {
   filings: Filing[]
   revisions: Revision[]
   shortFirstYearDays: number | null
+  allotments: Allotment[]
+  charges: Charge[]
 }
 
 function say(
@@ -95,28 +98,37 @@ export function buildSummary(input: StoryInput): StorySentence[] {
     ...profitRecord(years),
     ...(latest ? [latestPosition(latest, years)] : []),
     ...flaggedYears(years),
-    ...missingYears(years),
+    ...missingYears(years, trendSpan(input, usable)),
+    ...otherFilings(input),
   ].slice(0, 5)
   if (sentences.length > 0) return sentences
   const text = 'The accounts in this file have no revenue or profit figures we can use.'
   return [say('missing', text, years.flatMap((y) => versionIds(y, filings)))]
 }
 
-// compares the first full year with the last one before anything unusual
-function revenueTrend(input: StoryInput, usable: YearResult[]): StorySentence[] {
+// the first full year, and the last one before anything unusual
+function trendSpan(input: StoryInput, usable: YearResult[]): [YearResult, YearResult] | null {
   const { years, shortFirstYearDays } = input
   const firstFlagged = years.findIndex((y) => y.flagged)
   const start = usable.find((y) => !(shortFirstYearDays !== null && y === years[0]))
   const end = usable.findLast((y) => firstFlagged === -1 || years.indexOf(y) < firstFlagged)
-  if (!start?.revenue || !end?.revenue || years.indexOf(start) >= years.indexOf(end)) return []
+  if (!start?.revenue || !end?.revenue || years.indexOf(start) >= years.indexOf(end)) return null
+  return [start, end]
+}
+
+function revenueTrend(input: StoryInput, usable: YearResult[]): StorySentence[] {
+  const { years } = input
+  const span = trendSpan(input, usable)
+  if (!span) return []
+  const [start, end] = span
 
   const missing = years
     .slice(years.indexOf(start), years.indexOf(end))
     .filter((y) => y.state === 'missing')
   const gap = missing.length > 0 ? `, with no ${listYears(missing.map((y) => y.financialYear))} accounts in this file` : ''
-  const change = end.revenue.inr - start.revenue.inr
+  const change = end.revenue!.inr - start.revenue!.inr
   const verb = change > 0 ? 'rose from' : change < 0 ? 'fell from' : 'was level, going from'
-  const [from, to] = [formatWords(start.revenue.inr), formatWords(end.revenue.inr)]
+  const [from, to] = [formatWords(start.revenue!.inr), formatWords(end.revenue!.inr)]
   const text =
     change !== 0 && from === to
       ? `Filed revenue was about level at ${to} from ${fy(start)} to ${fy(end)}${gap}.`
@@ -181,9 +193,12 @@ function flaggedYears(years: YearResult[]): StorySentence[] {
     })
 }
 
-function missingYears(years: YearResult[]): StorySentence[] {
+// left out when the first point has already named every missing year
+function missingYears(years: YearResult[], span: [YearResult, YearResult] | null): StorySentence[] {
   const missing = years.filter((y) => y.state === 'missing')
-  if (missing.length === 0) return []
+  const isNamed = (y: YearResult) =>
+    span !== null && years.indexOf(y) > years.indexOf(span[0]) && years.indexOf(y) < years.indexOf(span[1])
+  if (missing.every(isNamed)) return []
   const ids = missing.flatMap((year) =>
     accountsAround(years, years.indexOf(year)).map((y) => y.sourceFilingId),
   )
@@ -193,6 +208,53 @@ function missingYears(years: YearResult[]): StorySentence[] {
   const text =
     newest === years.at(-1) ? `${range}, with none for ${names}.` : `${range}. There are none for ${names}.`
   return [say('missing', text, ids)]
+}
+
+// the shares, directors and charges, so the summary isn't only about the accounts
+function otherFilings({ filings, allotments, charges }: StoryInput): StorySentence[] {
+  const parts: string[] = []
+  if (allotments.length > 0) {
+    const shares = allotments.reduce((sum, a) => sum + a.shares, 0)
+    const raised = allotments.reduce((sum, a) => sum + a.raisedInr, 0)
+    const times = allotments.length > 1 ? ` in ${allotments.length} allotments` : ''
+    parts.push(`${formatNumber(shares)} new shares${times} raising ${formatWords(raised)}`)
+  }
+
+  const changes = filings.filter(
+    (f) => (f.kind === 'director-left' || f.kind === 'director-joined') && f.status !== 'duplicate',
+  )
+  const left = changes.filter((f) => f.kind === 'director-left').length
+  const joined = changes.length - left
+  const count = (n: number) => `${countWord(n).toLowerCase()} ${n === 1 ? 'director' : 'directors'}`
+  if (left > 0 && joined > 0) {
+    parts.push(`${count(left)} leaving and ${countWord(joined).toLowerCase()} joining`)
+  } else if (changes.length > 0) {
+    parts.push(`${count(changes.length)} ${left > 0 ? 'leaving' : 'joining'}`)
+  }
+
+  if (charges.length === 1) {
+    const ending = {
+      unclear: 'whose status is unclear',
+      registered: 'with no satisfaction filing',
+      satisfied: 'that was later satisfied',
+    }[charges[0].status]
+    parts.push(`a ${formatWords(charges[0].amountInr)} charge ${ending}`)
+  } else if (charges.length > 1) {
+    const unclear = charges.filter((c) => c.status === 'unclear').length
+    parts.push(`${charges.length} charges${unclear > 0 ? ` (${unclear} with an unclear status)` : ''}`)
+  }
+
+  if (parts.length === 0) return []
+  // "one leaving and one joining" has an "and" of its own, so the list needs the comma
+  const last = parts.pop()!
+  const hasAnd = parts.length > 1 || parts.some((p) => p.includes(' and '))
+  const list = parts.length === 0 ? last : `${parts.join(', ')}${hasAnd ? ',' : ''} and ${last}`
+  const ids = [
+    ...allotments.map((a) => a.filingId),
+    ...changes.map((f) => f.id),
+    ...charges.flatMap((c) => c.filingIds),
+  ]
+  return [say('fact', `Outside the accounts, the filings show ${list}.`, ids)]
 }
 
 // layer 2: one short paragraph per financial year
@@ -410,16 +472,17 @@ function noGrowthReason(years: YearResult[], year: YearResult, index: number): S
   return []
 }
 
-function gapSentences(years: YearResult[], index: number): StorySentence[] {
-  const year = years[index]
+// a gap can be one missing year or several in a row
+export function gapSentences(years: YearResult[], index: number, length = 1): StorySentence[] {
+  const names = listYears(years.slice(index, index + length).map((y) => y.financialYear))
   const around = accountsAround(years, index)
   const ids = around.map((y) => y.sourceFilingId)
   const text =
     around.length === 2
-      ? `This file has accounts for ${joinNames(around.map(fy))}, but none for ${fy(year)}.`
-      : `There are no ${fy(year)} accounts in this file.`
+      ? `This file has accounts for ${joinNames(around.map(fy))}, but none for ${names}.`
+      : `There are no ${names} accounts in this file.`
   const unknown =
-    'That doesn\u2019t tell us whether they were filed, or how the company did that year.'
+    `That doesn\u2019t tell us whether they were filed, or how the company did ${length > 1 ? 'in those years' : 'that year'}.`
   return [say('missing', text, ids), say('missing', unknown, ids)]
 }
 

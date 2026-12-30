@@ -512,6 +512,8 @@ export const EVENTS = {
   originalAccounts: (year: string) => `${formatFy(year)} accounts, original version`,
   earlierRevision: (year: string) => `${formatFy(year)} accounts, earlier revised version`,
   revisedAccounts: (year: string) => `${formatFy(year)} accounts, revised version`,
+  lossAccounts: (year: string) => `${formatFy(year)} accounts show a loss`,
+  gap: (years: string[]) => `No accounts in this file for ${listYears(years)}`,
   flagged: 'Shown as filed. See the data note.',
   annualReturn: (year: string | null) => (year ? `${formatFy(year)} annual return` : 'Annual return'),
   allotment: 'New shares allotted',

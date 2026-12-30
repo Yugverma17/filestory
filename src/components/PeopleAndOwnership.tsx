@@ -18,7 +18,7 @@ function DirectorChange({ event }: { event: TimelineEvent }) {
       <p className="fact-main">{event.title}</p>
       <p className="fact-meta">
         Filed on {formatFiled(event.filed, event.filedRaw)}{' '}
-        <SourceList ids={[event.filingId, ...event.linkedFilingIds]} />
+        <SourceList ids={[event.filingId!, ...event.linkedFilingIds]} />
       </p>
     </li>
   )
